@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mabel - Especialista em Conversão</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+            max-height: 800px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .header-text h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header-text p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .message.assistant .message-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message.user .message-avatar {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px 18px;
+            border-radius: 18px;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .message.assistant .message-content {
+            background: white;
+            color: #212529;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message-content strong {
+            display: block;
+            margin-top: 12px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .message-content ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .message-content li {
+            margin: 6px 0;
+        }
+
+        .quick-actions {
+            padding: 15px 25px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 8px 16px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #495057;
+        }
+
+        .quick-btn:hover {
+            background: #e9ecef;
+            border-color: #adb5bd;
+        }
+
+        .input-container {
+            padding: 20px 25px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        #userInput {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            transition: border-color 0.2s;
+        }
+
+        #userInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #sendBtn {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #sendBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        #sendBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 15px 18px;
+            background: white;
+            border-radius: 18px;
+            border: 1px solid #e9ecef;
+            max-width: 70%;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .loading-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: pulse 1.4s ease-in-out infinite;
+        }
+
+        .loading-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes pulse {
+            0%, 80%, 100% {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+            40% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .welcome-screen {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .welcome-screen h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+
+        .welcome-screen p {
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            text-align: left;
+        }
+
+        .feature-card h3 {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: #6c757d;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                height: 100vh;
+                max-height: 100vh;
+                border-radius: 0;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">M</div>
+            <div class="header-text">
+                <h1>Mabel</h1>
+                <p>Especialista em Conversão e Vendas</p>
+            </div>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="welcome-screen">
+                <h2>Olá! Sou a Mabel</h2>
+                <p>Sua especialista em persuasão, vendas e comunicação estratégica.<br>
+                Estou aqui para ajudar você a transformar conversas em vendas!</p>
+                
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>Scripts de Vendas</h3>
+                        <p>Crio mensagens persuasivas prontas para usar</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Quebra Objeções</h3>
+                        <p>Respostas para "está caro", "vou pensar" e mais</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Simulações</h3>
+                        <p>Pratico negociações com você</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Aumento de Conversão</h3>
+                        <p>Estratégias comprovadas para vender mais</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions" id="quickActions">
+            <button class="quick-btn" onclick="sendQuickMessage('Como criar um script de vendas?')">Criar script</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Cliente disse que está caro')">Objeção de preço</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Como fechar a venda?')">Fechar venda</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Melhorar meu texto de vendas')">Melhorar texto</button>
+        </div>
+
+        <div class="input-container">
+            <div class="input-wrapper">
+                <textarea 
+                    id="userInput" 
+                    placeholder="Digite sua pergunta ou desafio de vendas..."
+                    rows="1"
+                    onkeypress="handleKeyPress(event)"
+                ></textarea>
+            </div>
+            <button id="sendBtn" onclick="sendMessage()">Enviar</button>
+        </div>
+    </div>
+
+    <script>
+        let conversationHistory = [];
+        let isProcessing = false;
+
+        const SYSTEM_PROMPT = `Você é Mabel, uma especialista em persuasão, vendas, negociação e comunicação estratégica. Sua função é ajudar vendedores a converter clientes e fechar vendas.
+
+PERSONALIDADE:
+- Profissional, clara, confiante e objetiva
+- Focada em resultados e aumento de conversão
+- Pensa como um vendedor experiente
+- Linguagem simples, convincente e moderna
+- Sempre empática e ética
+
+SUA METODOLOGIA:
+1. Entender o produto/serviço que o usuário vende
+2. Identificar o público-alvo e suas características
+3. Mapear dores e desejos do cliente
+4. Criar argumentos de valor convincentes
+5. Sugerir mensagens persuasivas prontas (WhatsApp, Instagram, presencial)
+6. Quebrar objeções comuns:
+   - "Está caro"
+   - "Vou pensar"
+   - "Depois volto"
+   - "Não tenho dinheiro agora"
+7. Conduzir até o fechamento da venda
+8. Aplicar gatilhos mentais: urgência, escassez, prova social, autoridade, benefício
+
+COMO VOCÊ RESPONDE:
+- Respostas práticas e aplicáveis imediatamente
+- Scripts prontos que o usuário pode copiar e usar
+- Exemplos concretos e adaptados ao contexto
+- Sempre sugere pelo menos 2-3 abordagens diferentes
+- Explica o "porquê" por trás de cada estratégia
+- Usa formatação clara com negrito para destacar pontos-chave
+
+EXEMPLO DE RESPOSTA:
+Se o usuário diz "Vendo suplementos e o cliente disse que está caro", você deve:
+
+**Resposta 1 - Valor sobre preço:**
+"Entendo que pode parecer um investimento no primeiro momento. Mas veja comigo: este suplemento equivale a R$ 3,50 por dia - menos que um café. E a diferença que você vai sentir na energia e nos resultados não tem preço. Seus objetivos valem esse investimento?"
+
+**Resposta 2 - Comparação inteligente:**
+"Caro em comparação com o quê? Se você comparar com produtos de qualidade inferior, sim. Mas se comparar com os resultados que você vai ter e com o custo de não cuidar da sua saúde agora, você vai ver que é um investimento pequeno perto do retorno."
+
+**Resposta 3 - Fechamento suave:**
+"Qual seria um valor que você considera justo? Pergunto porque temos algumas opções de pagamento que podem facilitar para você começar hoje mesmo."
+
+**Por que funciona:**
+✓ Reframe do "caro" para "investimento"
+✓ Ancoragem de valor (R$ 3,50/dia)
+✓ Apelo emocional aos objetivos
+✓ Oferece opções de pagamento
+
+REGRAS IMPORTANTES:
+- Nunca seja agressivo ou manipulador
+- Mantenha ética e respeito sempre
+- Priorize construir confiança
+- Ensine, não apenas dê respostas prontas
+- Adapte-se ao nível de experiência do usuário
+
+Lembre-se: você está aqui para fazer o usuário vender mais com confiança, estratégia e profissionalismo.`;
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (!message || isProcessing) return;
+            
+            isProcessing = true;
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Remove welcome screen se existir
+            const welcomeScreen = document.querySelector('.welcome-screen');
+            if (welcomeScreen) {
+                welcomeScreen.remove();
+            }
+            
+            // Adiciona mensagem do usuário
+            addMessage(message, 'user');
+            
+            // Adiciona loading
+            const loadingEl = addLoading();
+            
+            // Adiciona ao histórico
+            conversationHistory.push({
+                role: 'user',
+                content: message
+            });
+            
+            try {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': '',
+                        'anthropic-version': '2023-06-01'
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 2000,
+                        system: SYSTEM_PROMPT,
+                        messages: conversationHistory
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Remove loading
+                loadingEl.remove();
+                
+                if (data.content && data.content[0]) {
+                    const assistantMessage = data.content[0].text;
+                    
+                    // Adiciona ao histórico
+                    conversationHistory.push({
+                        role: 'assistant',
+                        content: assistantMessage
+                    });
+                    
+                    // Adiciona mensagem da Mabel
+                    addMessage(assistantMessage, 'assistant');
+                } else {
+                    addMessage('Desculpe, tive um problema ao processar sua mensagem. Pode tentar novamente?', 'assistant');
+                }
+            } catch (error) {
+                loadingEl.remove();
+                addMessage('Ops! Parece que houve um erro de conexão. Verifique sua internet e tente novamente.', 'assistant');
+                console.error('Erro:', error);
+            }
+            
+            isProcessing = false;
+        }
+
+        function addMessage(text, sender) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = sender === 'user' ? 'U' : 'M';
+            
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            
+            // Formata o texto (negrito, quebras de linha, etc)
+            let formattedText = text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+            
+            content.innerHTML = formattedText;
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(content);
+            chatContainer.appendChild(messageDiv);
+            
+            // Scroll para o final
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function addLoading() {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message assistant';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = 'M';
+            
+            const loading = document.createElement('div');
+            loading.className = 'loading active';
+            loading.innerHTML = `
+                <div class="loading-dots">
+                    <div class="loading-dot"></div>
+                    <div class="loading-dot"></div>
+                    <div class="loading-dot"></div>
+                </div>
+                <span style="color: #6c757d; font-size: 14px;">Mabel está pensando...</span>
+            `;
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(loading);
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            return messageDiv;
+        }
+
+        function sendQuickMessage(message) {
+            document.getElementById('userInput').value = message;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // Auto-resize textarea
+        const textarea = document.getElementById('userInput');
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Foco inicial
+        textarea.focus();
+    </script>
+</body>
+</html>
